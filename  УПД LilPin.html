@@ -337,10 +337,10 @@ thead, tbody {
   <tr>
     <td colspan="16" class="padding-left">К платежно-расчетному документу</td>
     <td colspan="2" class="centered">№</td>
-    <td colspan="8" class="border-bottom">{{ invoice_number }}</td>
+    <td colspan="8" class="border-bottom">{{ object.payment_order_number }}</td>
     <td colspan="2" class="centered">от</td>
     <td colspan="{{ colspan_20 | plus: 48 | plus: col_pad }}" class="border-bottom">
-      {{ payment_date }}
+      {% if object.payment_order_date != blank %}{{ object.payment_order_date }}{% else %}{{ object.issued_at | to_formatted_date: "%d.%m.%Y" }}{% endif %}
     </td>
     <td colspan="3" class="centered">(5)</td>
   </tr>
@@ -362,9 +362,10 @@ thead, tbody {
       К счету-фактуре, выставленному при получении оплаты, частичной оплаты или иных платежей
     </td>
     <td colspan="2" class="centered">№</td>
-    <td colspan="8" class="border-bottom"></td>
+    <td colspan="8" class="border-bottom">{{ payment_number }}</td>
     <td colspan="2" class="centered">от</td>
     <td colspan="{{ colspan_20 | plus: 48 | plus: col_pad }}" class="border-bottom">
+      {{ payment_date }}
     </td>
     <td colspan="3" class="centered">(5б)</td>
   </tr>
