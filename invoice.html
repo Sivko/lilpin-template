@@ -1,191 +1,218 @@
-{% if object.org_detail.logo_url %}
-<img src="{{object.org_detail.logo_url}}" style="max-height: 60px; float: left; margin-right: 10px;">
-{% endif %}
+<html><head><link href="https://app.salesap.ru/invoice_templates/style/invoice.css" rel="stylesheet">
 
-<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-  <tr>
-    <td style="width: 50%; border: 1px solid #000; padding: 5px; vertical-align: top;">
-      <table style="width: 100%; border-collapse: collapse;">
-        <tr>
-          <td style="border-right: 1px solid #000; width: 60%; padding: 2px;">
-            {{object.account_bank_detail.bank_name}}<br>
-            Банк получателя
-          </td>
-          <td style="padding: 2px;">
-            БИК<br>
-            {{object.account_bank_detail.bik}}<br>
-            Сч. №<br>
-            {{object.account_bank_detail.corr_number}}
-          </td>
-        </tr>
-      </table>
-    </td>
-    <td style="width: 50%; border: 1px solid #000; padding: 5px; vertical-align: top;">
-      <table style="width: 100%; border-collapse: collapse;">
-        <tr>
-          <td style="border-right: 1px solid #000; width: 60%; padding: 2px;">
-            ИНН {{object.org_detail.inn}}<br>
-            КПП {{object.org_detail.kpp}}
-          </td>
-          <td style="padding: 2px;">
-            Сч. №<br>
-            {{object.account_bank_detail.number}}
-          </td>
-        </tr>
-      </table>
-      {{object.org_detail.short_name}}<br>
-      Получатель
-    </td>
-  </tr>
-</table>
-
-<div style="text-align: center; font-weight: bold; font-size: 16px; margin: 20px 0;">
-  Счет на оплату № {{object.custom_number}} от {{object.issued_at | to_formatted_date: "%d.%m.%Y"}}
-</div>
-
-<table style="width: 100%; margin-bottom: 20px;">
-  <tr>
-    <td style="width: 50%; vertical-align: top;">
-      <b>Поставщик:</b><br>
-      {% assign org = object.org_detail %}
-      {{ org.short_name }}
-      {%- if org.inn != blank -%}, ИНН {{org.inn}}{%- endif -%}
-      {%- if org.kpp != blank -%}, КПП {{org.kpp}}{%- endif -%}
-      {%- if org.juristic_zip_code != blank -%}, {{org.juristic_zip_code}}{%- endif -%}
-      {%- if org.juristic_city != blank -%}, {{org.juristic_city}}{%- endif -%}
-      {%- if org.juristic_street != blank -%}, {{org.juristic_street}}{%- endif -%}
-      {%- if org.juristic_house != blank -%}, {{org.juristic_house}}{%- endif -%}
-      {%- if org.juristic_build != blank -%}, стр. {{org.juristic_build}}{%- endif -%}
-      {%- if org.juristic_office != blank -%}, {{org.juristic_office}}{%- endif -%}
-      {%- if org.phone != blank -%}, тел. {{org.phone}}{%- endif -%}
-    </td>
-    <td style="width: 50%; vertical-align: top;">
-      <b>Покупатель:</b><br>
-      {% assign payer = object.payer %}
-      {% if object.payer_type == "Company" %}
-        {{ payer.short_name }}
-        {%- if payer.inn != blank -%}, ИНН {{payer.inn}}{%- endif -%}
-        {%- if payer.kpp != blank -%}, КПП {{payer.kpp}}{%- endif -%}
-        {%- if payer.juristic_zip_code != blank -%}, {{payer.juristic_zip_code}}{%- endif -%}
-        {%- if payer.juristic_city != blank -%}, {{payer.juristic_city}}{%- endif -%}
-        {%- if payer.juristic_street != blank -%}, {{payer.juristic_street}}{%- endif -%}
-        {%- if payer.juristic_house != blank -%}, {{payer.juristic_house}}{%- endif -%}
-        {%- if payer.juristic_build != blank -%}, стр. {{payer.juristic_build}}{%- endif -%}
-        {%- if payer.juristic_office != blank -%}, {{payer.juristic_office}}{%- endif -%}
-      {% else %}
-        {{- payer -}}
-      {% endif %}
-      {%- if payer.general_phone != blank -%}, тел. {{payer.general_phone}}{%- endif -%}
-    </td>
-  </tr>
-</table>
-
-<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-  <thead>
-    <tr style="background: #f0f0f0;">
-      <th style="border: 1px solid #000; padding: 4px; width: 30px;">№</th>
-      <th style="border: 1px solid #000; padding: 4px;">Товары (услуги)</th>
-      <th style="border: 1px solid #000; padding: 4px; width: 50px;">Кол-во</th>
-      <th style="border: 1px solid #000; padding: 4px; width: 40px;">Ед.</th>
-      <th style="border: 1px solid #000; padding: 4px; width: 80px;">Цена</th>
-      <th style="border: 1px solid #000; padding: 4px; width: 80px;">Сумма НДС</th>
-      <th style="border: 1px solid #000; padding: 4px; width: 80px;">Сумма</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for position in object.positions %}
-    <tr>
-      <td style="border: 1px solid #000; padding: 4px; text-align: center;">{{forloop.index}}</td>
-      <td style="border: 1px solid #000; padding: 4px;">{% if position.name != blank %}{{position.name}}{% else %}{{position.product}}{% endif %}</td>
-      <td style="border: 1px solid #000; padding: 4px; text-align: center;">{{position.quantity | round: 2}}</td>
-      <td style="border: 1px solid #000; padding: 4px; text-align: center;">{{position.unit}}</td>
-      <td style="border: 1px solid #000; padding: 4px; text-align: right;">{{position.amount_without_vat_per_unit | to_formatted_number}}</td>
-      <td style="border: 1px solid #000; padding: 4px; text-align: right;">{{position.result_vat | to_formatted_number}}</td>
-      <td style="border: 1px solid #000; padding: 4px; text-align: right;">{{position.result_amount | to_formatted_number}}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-  <tfoot>
-    <tr>
-      <td colspan="4" style="border: none; text-align: right;"><b>Итого:</b></td>
-      <td style="border: none;"></td>
-      <td style="border: none; text-align: right;"><b>{{object.result_vat | to_formatted_number}}</b></td>
-      <td style="border: none; text-align: right;"><b>{{object.amount_to_pay | to_formatted_number}}</b></td>
-    </tr>
-    <tr>
-      <td colspan="7" style="border: none; padding-top: 5px;">
-        Всего наименований {{object.positions.size}}, на сумму {{object.amount_to_pay | to_formatted_number}} ₽
-      </td>
-    </tr>
-  </tfoot>
-</table>
-
-<!-- БЛОК УСЛОВИЙ ОФЕРТЫ (Выводится ТОЛЬКО если выбрана галочка "Счет оферта") -->
-{% if object.custom_138770 == "Да" %}
-<div style="margin: 15px 0; padding: 10px; border: 1px solid #ccc; background: #f9f9f9; font-size: 11px; line-height: 1.4;">
-  <p style="margin: 5px 0;"><b>1. Условия оплаты:</b><br>
-    {% if object.custom_138771 contains "100%" %}
-      Полная предоплата в размере 100%.
-    {% elsif object.custom_138771 contains "70%" %}
-      {% assign prepay = object.amount_to_pay | times: 0.7 %}
-      {% assign final = object.amount_to_pay | times: 0.3 %}
-      Предоплата: 70% ({{prepay | to_formatted_number}} руб.), окончательный платёж: 30% ({{final | to_formatted_number}} руб.) после уведомления о готовности.
-    {% elsif object.custom_138771 contains "50%" %}
-      {% assign prepay = object.amount_to_pay | times: 0.5 %}
-      {% assign final = object.amount_to_pay | times: 0.5 %}
-      Предоплата: 50% ({{prepay | to_formatted_number}} руб.), окончательный платёж: 50% ({{final | to_formatted_number}} руб.) после уведомления о готовности.
-    {% elsif object.custom_138771 contains "30%" %}
-      {% assign prepay = object.amount_to_pay | times: 0.3 %}
-      {% assign final = object.amount_to_pay | times: 0.7 %}
-      Предоплата: 30% ({{prepay | to_formatted_number}} руб.), окончательный платёж: 70% ({{final | to_formatted_number}} руб.) после уведомления о готовности.
-    {% endif %}
-  </p>
-  
-  <p style="margin: 5px 0;"><b>2. Срок изготовления Продукции:</b><br>
-    Срок изготовления Продукции: <b>{{object.custom_138772}}</b> с момента получения предоплаты и согласования макета.
-  </p>
-  
-  <p style="margin: 5px 0;"><b>3. Условия доставки:</b><br>
-    {% if object.custom_138773 contains "СДЭК" %}
-      Условия доставки: доставка ТК "СДЭК".
-    {% elsif object.custom_138773 contains "Достависта" %}
-      Условия доставки: доставка ТК "Достависта".
-    {% else %}
-      Условия доставки: доставка не включена.
-    {% endif %}
-  </p>
-  
-  <p style="margin: 5px 0;"><b>4. Договор-оферта:</b><br>
-    Оплата настоящего Счёта-оферты означает заключение Договора на изготовление и поставку металлических изделий, на общих условиях Подрядчика в редакции от {{object.created_at | to_formatted_date: "%d.%m.%Y"}}, размещённых на сайте http://lil-pin.ru/, и полное согласие с его условиями. В случае частичной оплаты (менее указанной предоплаты) или оплаты Счета-оферты третьим лицом договор считается незаключённым, а полученные средства возвращаются за вычетом комиссии банка.
-  </p>
-</div>
-{% endif %}
-<!-- КОНЕЦ БЛОКА УСЛОВИЙ ОФЕРТЫ -->
-
-<table style="width: 100%; margin-top: 30px;">
-  <tr>
-    <td style="width: 50%; text-align: center; vertical-align: bottom;">
-      <b>Руководитель</b><br><br>
-      {% if object.org_detail.signature_manager_url %}
-        <img src="{{object.org_detail.signature_manager_url}}" style="max-height: 50px;"><br>
-      {% endif %}
-      {% assign manager = object.org_detail.manager_name | split: " " %}
-      {{manager[0]}} {{manager[1] | slice: 0}}. {{manager[2] | slice: 0}}.
-    </td>
-    <td style="width: 50%; text-align: center; vertical-align: bottom;">
-      <b>Бухгалтер</b><br><br>
-      {% if object.org_detail.signature_accountant_url %}
-        <img src="{{object.org_detail.signature_accountant_url}}" style="max-height: 50px;"><br>
-      {% endif %}
-      {% assign accountant = object.org_detail.accountant | split: " " %}
-      {{accountant[0]}} {{accountant[1] | slice: 0}}. {{accountant[2] | slice: 0}}.
-    </td>
-  </tr>
-  {% if object.org_detail.stamp_url %}
-  <tr>
-    <td colspan="2" style="text-align: center; padding-top: 15px;">
-      <img src="{{object.org_detail.stamp_url}}" style="max-height: 80px;">
-    </td>
-  </tr>
-  {% endif %}
-</table>
+</head><body><div class="print-invoice tmp-invoice">
+    <div class="pi-header">
+        {% if object.org_detail.logo_url %}
+        <div class="pih-logo">
+            <img src="{{object.org_detail.logo_url}}">
+        </div>
+        {% endif %}
+        <table class="table-pi-header">
+            <tbody>
+            <tr>
+                <td class="pi-border-left" colspan="2" rowspan="2">
+                    <div>{{object.account_bank_detail.bank_name}}</div>
+                    <div>Банк получателя</div>
+                </td>
+                <td>БИК</td>
+                <td rowspan="2">
+                    <div>{{object.account_bank_detail.bik}}</div>
+                    <div>{{object.account_bank_detail.corr_number}}</div>
+                </td>
+            </tr>
+            <tr>
+                <td>Сч. №</td>
+            </tr>
+            <tr>
+                <td class="pi-border-left">
+                    <span>ИНН</span>
+                    <span>{{object.org_detail.inn}}</span>
+                </td>
+                <td>
+                    <span>КПП</span>
+                    <span>{{object.org_detail.kpp}}</span>
+                </td>
+                <td class="pi-border-bottom" rowspan="2">Сч. №</td>
+                <td class="pi-border-bottom" rowspan="2">{{object.account_bank_detail.number}}</td>
+            </tr>
+            <tr>
+                <td class="pi-border-bottom pi-border-left" colspan="2">
+                    <div>{{object.org_detail.short_name}}</div>
+                    <div>Получатель</div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="pi-title">Счет на оплату № {{object.custom_number}} от {{object.issued_at | to_formatted_date: "%d.%m.%Y"}}</div>
+    <div class="pi-body">
+        
+            {% if object.consignee %}
+            
+            {% endif %}
+            {% if object.reason != blank %}
+            
+            {% endif %}
+            <table class="table-pi-body">
+            <tbody><tr>
+                <td class="pi-border-left">Поставщик:</td>
+                <td>
+                    {% assign org = object.org_detail %}
+                    {{ org.short_name }}
+                    {%- if org.inn != blank -%}, ИНН {{org.inn}}{%- endif -%}
+                    {%- if org.kpp != blank -%}, КПП {{org.kpp}}{%- endif -%}
+                    {%- if org.juristic_zip_code != blank -%}, {{org.juristic_zip_code}}{%- endif -%}
+                    {%- if org.juristic_city != blank -%}, {{org.juristic_city}}{%- endif -%}
+                    {%- if org.juristic_street != blank -%}, {{org.juristic_street}}{%- endif -%}
+                    {%- if org.juristic_house != blank -%}, {{org.juristic_house}}{%- endif -%}
+                    {%- if org.juristic_build != blank -%}, стр. {{org.juristic_build}}{%- endif -%}
+                    {%- if org.juristic_office != blank -%}, {{org.juristic_office}}{%- endif -%}
+                    {%- if org.phone != blank -%}, тел. {{org.phone}}{%- endif -%}
+                </td>
+            </tr>
+            <tr>
+                <td class="pi-border-left">Покупатель:</td>
+                <td>
+                    {% assign org = object.payer %}
+                    {% if object.payer_type == "Company" %}
+                        {{ org.short_name }}
+                        {%- if org.inn != blank -%}, ИНН {{org.inn}}{%- endif -%}
+                        {%- if org.kpp != blank -%}, КПП {{org.kpp}}{%- endif -%}
+                        {%- if org.juristic_zip_code != blank -%}, {{org.juristic_zip_code}}{%- endif -%}
+                        {%- if org.juristic_city != blank -%}, {{org.juristic_city}}{%- endif -%}
+                        {%- if org.juristic_street != blank -%}, {{org.juristic_street}}{%- endif -%}
+                        {%- if org.juristic_house != blank -%}, {{org.juristic_house}}{%- endif -%}
+                        {%- if org.juristic_build != blank -%}, стр. {{org.juristic_build}}{%- endif -%}
+                        {%- if org.juristic_office != blank -%}, {{org.juristic_office}}{%- endif -%}
+                    {% else %}
+                        {{- org -}}
+                    {% endif %}
+                    {%- if org.general_phone != blank -%}, тел. {{org.general_phone}}{%- endif -%}
+                </td>
+            </tr><tr>
+                <td class="pi-border-left">Грузополучатель:</td>
+                <td>
+                    {% assign org = object.consignee %}
+                    {% if object.consignee_type == "Company" %}
+                        {{org.short_name}}
+                        {%- if org.inn != blank -%}, ИНН {{org.inn}}{%- endif -%}
+                        {%- if org.kpp != blank -%}, КПП {{org.kpp}}{%- endif -%}
+                        {%- if org.juristic_zip_code != blank -%}, {{org.juristic_zip_code}}{%- endif -%}
+                        {%- if org.juristic_city != blank -%}, {{org.juristic_city}}{%- endif -%}
+                        {%- if org.juristic_street != blank -%}, {{org.juristic_street}}{%- endif -%}
+                        {%- if org.juristic_house != blank -%}, {{org.juristic_house}}{%- endif -%}
+                        {%- if org.juristic_build -%}, стр. {{org.juristic_build}}{%- endif -%}
+                        {%- if org.juristic_office != blank -%}, {{org.juristic_office}}{%- endif -%}
+                    {% else %}
+                        {{- org -}}
+                    {% endif %}
+                    {%- if org.general_phone != blank -%}, тел. {{org.general_phone}}{%- endif -%}
+                </td>
+            </tr><tr>
+                <td class="pi-border-left">Основание:</td>
+                <td>
+                    <div>{{object.reason}}</div>
+                </td>
+            </tr></tbody></table>
+        
+                {% if object.show_vendor_code %}{% endif %}
+                
+                {% if object.show_discount %}{% endif %}
+                {% if object.vat_kind == 'positions' %}{% endif %}
+                
+            {% for position in object.positions %}
+            
+                {% if object.show_vendor_code %}{% endif %}
+                
+                {% if object.show_discount %}
+                    
+                {% endif %}
+                {% if object.vat_kind == 'positions' %}{% endif %}
+                
+            {% endfor %}
+            <table class="pib-positions">
+            <thead>
+            <tr>
+                <th class="pi-border-left">№</th><th>Артикул</th><th style="width: 50%;">Товары (услуги)</th>
+                <th>Кол-во</th>
+                <th>Ед.</th>
+                <th style="width: 12%;">Цена</th><th>Скидка</th><th>% НДС</th><th>Сумма НДС</th>
+                <th style="width: 13%;">Сумма</th>
+            </tr>
+            </thead>
+            <tbody><tr>
+                <td class="pi-border-left">{{forloop.index}}</td><td>{{position.vendor_code}}</td><td class="pib-product-name">{% if position.name != blank %}{{position.name}}{% else %}{{position.product}}{% endif %}</td>
+                <td class="text-center">{{position.quantity | round: 2}}</td>
+                <td class="text-center">{{position.unit}}</td>
+                <td class="text-right">{{position.amount | to_formatted_number}}</td><td class="text-right">{{position.discount_amount | to_formatted_number}}</td><td class="text-right">{{position.vat | round: 2}}</td><td class="text-right">{{position.result_vat | to_formatted_number}}</td>
+                <td class="text-right">{{position.result_amount | to_formatted_number}}</td>
+            </tr></tbody>
+        </table>
+        
+            {% if object.show_discount %}
+            
+            {% endif %}
+            {% assign vat_amount_groups = object.positions | invoice_positions_vat_amounts %}
+            {% for vat_amount in vat_amount_groups %}
+            
+            {% endfor %}
+            <table class="pib-result pi-unbreakable">
+            <tbody><tr>
+                <td colspan="5">Итого:</td>
+                <td>{{object.result_amount | to_formatted_number}}</td>
+            </tr><tr>
+                <td colspan="5">Скидка:</td>
+                <td>
+                    <span class="invoice-result-vat">{{object.discount_amount | to_formatted_number}}</span>
+                </td>
+            </tr><tr>
+                <td colspan="5">
+                    {{vat_amount[0]}}
+                </td>
+                <td>
+                    <span class="invoice-result-vat">{{vat_amount[1] | to_formatted_number}}</span>
+                </td>
+            </tr><tr>
+                <td colspan="5">Всего к оплате:</td>
+                <td>{{object.amount_to_pay | to_formatted_number}}</td>
+            </tr>
+            </tbody></table>
+    </div>
+    <div class="pi-unbreakable">
+        <div class="pi-all-positions">Всего наименований {{object.positions.size}}, на сумму {{object.amount_to_pay | to_money: object.currency}}</div>
+        <div class="pi-amount-words">
+            <strong>{{object.amount_to_pay | to_words: object.currency}}</strong>
+        </div>
+        <div class="pi-border"></div>
+        <div class="pi-footer {% if object.with_stamp and object.org_detail.stamp_url %} pi-footer-with-stamp {% endif %}">
+            <div class="pif-stamp-signature"></div>
+            <table>
+                <tbody><tr>
+                    <td>Руководитель</td>
+                    <td>
+                        {% if object.with_stamp %}
+                        <div class="pif-signature-manager">
+                            <img src="{{object.org_detail.signature_manager_url}}">
+                        </div>
+                        <div class="pif-stamp">
+                            <img src="{{object.org_detail.stamp_url}}">
+                        </div>
+                        {% endif %}
+                        {% assign manager = object.org_detail.manager_name | split: " " %}
+                        {{manager[0]}} {{manager[1] | slice: 0}}. {{manager[2] | slice: 0}}.
+                    </td>
+                    <td>Бухгалтер</td>
+                    <td>
+                        {% if object.with_stamp %}
+                        <div class="pif-signature-accountant">
+                            <img src="{{object.org_detail.signature_accountant_url}}">
+                        </div>
+                        {% endif %}
+                        {% assign manager = object.org_detail.accountant | split: " " %}
+                        {{manager[0]}} {{manager[1] | slice: 0}}. {{manager[2] | slice: 0}}.
+                    </td>
+                </tr>
+                </tbody></table>
+        </div>
+    </div>
+</div></body></html>
